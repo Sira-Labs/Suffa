@@ -661,8 +661,25 @@ it reaches learners. Decisions:
   vocalised Arabic and roots need the better one.
 - The run ordered no suggestions: that costs money on the live site.
 
-Still open for 18.4: step 6, the page under "Inhalte prüfen" to order, correct, accept and
-reject suggested words.
+  18.4, step 6 of 6 (2026-11-29): "Inhalte prüfen" shows a unit's suggested words. A teacher
+  corrects Arabic, transliteration, German, root and plural and accepts the word, or rejects
+  it; an admin orders suggestions. Decisions:
+
+- Each suggestion is a small form of its own, not a table row: five fields do not fit a row
+  on a phone, and Enter in a field accepts that word only.
+- Only the fields the reviewer changed are sent; the server keeps the rest as suggested.
+- After an accept, and after a refusal because the unit changed, the page loads the unit
+  again: the word is in the draft above, and the next check uses the new revision.
+- The button to order disappears at twelve open suggestions, with the reason in its place;
+  the server refuses beyond that anyway.
+- A browser test runs the review on desktop and phone with suggestions put into the
+  database: no run of the model is paid for a test.
+- Field names in a refused correction come from the server as they are (`ar: …`), not
+  translated: they name the fields of the word.
+
+  18.4 is built as far as it goes without a teacher: steps 1–6 wait in pull requests #85–#89
+  and this one. What remains is the owner's (see "Waiting on the owner"): a teacher's review of
+  the meanings and suggested words, and of the grading rules for the four languages.
 
 ---
 

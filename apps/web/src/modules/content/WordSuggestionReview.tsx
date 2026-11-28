@@ -39,16 +39,23 @@ export function WordSuggestionReview({
 
   // The newest request for the list: an answer for another unit is dropped.
   const newest = useRef(0);
-  const load = useCallback(async () => {
-    const request = ++newest.current;
-    const result = await client.list(unitId);
-    if (request !== newest.current) return;
-    if (!result.ok) {
-      setSuggestions(null);
-      return setMessage({ text: result.message });
-    }
-    setSuggestions(result.value.suggestions);
-  }, [client, unitId]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const load = useCallback(
+    async (again = false) => {
+      const request = ++newest.current;
+      const result = await client.list(unitId);
+      if (request !== newest.current) return;
+      if (!result.ok) {
+        // Loading again after a change: the list shown stays, with what the reviewer
+        // typed into it, and the message about the change stays too.
+        if (again) return;
+        setSuggestions(null);
+        return setMessage({ text: result.message });
+      }
+      setSuggestions(result.value.suggestions);
+    },
+    [client, unitId]
+  );
 
   useEffect(() => {
     setSuggestions(null);
@@ -68,12 +75,21 @@ export function WordSuggestionReview({
     setBusy(true);
     try {
       const { unitChanged, ...outcome } = await run();
-      if (asked !== shownNow.current) return;
+      if (asked !== shownNow.current) {
+        // Another unit is shown by now: only the lists above still need to hear of it.
+        if (unitChanged) await onUnitChanged();
+        return;
+      }
       setMessage(outcome);
       // Also after a refusal: the row may be decided by someone else meanwhile.
-      await Promise.all([load(), unitChanged ? onUnitChanged() : undefined]);
+      await Promise.all([load(true), unitChanged ? onUnitChanged() : undefined]);
     } finally {
       setBusy(false);
+      // The button pressed was disabled or went away with its form: without this, a
+      // keyboard user would start again at the top of the page after every word.
+      if (!document.activeElement || document.activeElement === document.body) {
+        heading.current?.focus();
+      }
     }
   };
 
@@ -110,7 +126,9 @@ export function WordSuggestionReview({
   const decided = suggestions?.filter((s) => s.status !== 'suggested') ?? [];
   return (
     <section className="card stack" aria-label={t('suggestions.title')}>
-      <h2 style={{ margin: 0 }}>{t('suggestions.title')}</h2>
+      <h2 ref={heading} tabIndex={-1} style={{ margin: 0 }}>
+        {t('suggestions.title')}
+      </h2>
       <p className="muted" style={{ margin: 0 }}>
         {t('suggestions.intro')}
       </p>

@@ -246,6 +246,45 @@ describe('WordSuggestionReview', () => {
     expect(second.onUnitChanged).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the list and what was typed when the connection is gone', async () => {
+    let offline = false;
+    const { api } = fakeApi([suggestion('s-1', 'Fastenbrechen')]);
+    const flaky = new WordSuggestionsApi(async (input, init) => {
+      if (offline) throw new TypeError('network');
+      return (api as unknown as { fetchImpl: typeof fetch }).fetchImpl(input, init);
+    });
+    show(flaky);
+    const form = await formOf('Fastenbrechen');
+    const german = within(form).getByLabelText('Deutsch');
+    await userEvent.clear(german);
+    await userEvent.type(german, 'Iftar');
+    offline = true;
+    await userEvent.click(
+      screen.getByRole('button', { name: '„Fastenbrechen“ annehmen' })
+    );
+    expect(await screen.findByText(/Keine Verbindung/)).toBeTruthy();
+    // Neither the decision nor the reload got through: the correction is still there.
+    expect(within(await formOf('Fastenbrechen')).getByLabelText('Deutsch')).toHaveValue(
+      'Iftar'
+    );
+    expect(
+      screen.getByRole('button', { name: '„Fastenbrechen“ annehmen' })
+    ).toBeEnabled();
+  });
+
+  it('puts the keyboard on the section when the decided word’s form is gone', async () => {
+    const { api } = fakeApi([suggestion('s-1', 'Fastenbrechen')]);
+    show(api);
+    await formOf('Fastenbrechen');
+    await userEvent.click(
+      screen.getByRole('button', { name: '„Fastenbrechen“ ablehnen' })
+    );
+    await screen.findByText('Abgelehnt.');
+    expect(
+      screen.getByRole('heading', { name: 'Wortvorschläge für diese Einheit' })
+    ).toHaveFocus();
+  });
+
   it('lets an admin order suggestions, until twelve wait for a decision', async () => {
     const { api, sent } = fakeApi([]);
     const first = show(api, true);

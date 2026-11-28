@@ -68,6 +68,23 @@ export const errors = {
     ai_failed:
       'Die KI hat keine brauchbare Übersetzung geliefert. Versuche es noch einmal.',
   },
+  wordSuggestions: {
+    second_factor_required:
+      'Bitte bestätige zuerst den Code aus deiner Authenticator-App.',
+    own_suggestion:
+      'Diesen Vorschlag hast du selbst bestellt. Darüber entscheidet eine andere Person.',
+    already_decided: 'Über diesen Vorschlag wurde inzwischen entschieden.',
+    duplicate_word: 'Dieses Wort gibt es inzwischen in einer anderen Einheit des Kurses.',
+    unit_changed:
+      'Die Einheit wurde inzwischen geändert. Sie ist jetzt aktuell: Bitte entscheide noch einmal.',
+    invalid_word: 'So kann das Wort nicht übernommen werden:',
+    decide_first: 'Bitte entscheide zuerst über die offenen Vorschläge.',
+    nothing_new: 'Die KI hat nur Wörter genannt, die es im Kurs schon gibt.',
+    ai_unavailable:
+      'Für Wortvorschläge ist auf diesem Server kein KI-Modell eingerichtet.',
+    ai_quota: 'Das KI-Kontingent für heute ist aufgebraucht.',
+    ai_failed: 'Die KI hat keine brauchbaren Wörter geliefert. Versuche es noch einmal.',
+  },
   bookSync: {
     stale_revision:
       'Die Abgleichsdaten wurden inzwischen geändert. Lade die Seite neu und tippe dann erneut mit.',

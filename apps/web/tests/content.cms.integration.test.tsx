@@ -226,6 +226,59 @@ describe('Inhalte prüfen (teachers)', () => {
     );
   });
 
+  it('loads the unit again when a suggested word was accepted into its draft (18.4)', async () => {
+    const { api, sent } = fakeApi();
+    const suggested = {
+      id: 's-1',
+      ar: 'إِفْطار',
+      tr: 'ifṭār',
+      de: 'Fastenbrechen',
+      wurzel: 'ف-ط-ر',
+      plural: null,
+      reason: null,
+      model: 'fake-model',
+      status: 'suggested',
+      decidedAt: null,
+      wordId: null,
+      own: false,
+    };
+    // The section talks to the API itself: its requests go through the browser's fetch.
+    const decided: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input);
+        if (!path.includes('word-suggestions')) {
+          return Response.json({ error: 'not_found' }, { status: 404 });
+        }
+        if (init?.method === 'POST') {
+          decided.push(path);
+          return Response.json({ suggestion: { ...suggested, status: 'accepted' } });
+        }
+        return Response.json({ suggestions: decided.length > 0 ? [] : [suggested] });
+      })
+    );
+    try {
+      render(
+        <MemoryRouter initialEntries={['/inhalte?unit=bayna-yadayk/1']}>
+          <ContentReview api={api} />
+        </MemoryRouter>
+      );
+      const unitLoads = () =>
+        sent.filter(
+          (s) => s.method === 'GET' && s.path === '/api/v1/content/units/bayna-yadayk/1'
+        ).length;
+      await userEvent.click(
+        await screen.findByRole('button', { name: '„Fastenbrechen“ annehmen' })
+      );
+      await screen.findByText('Angenommen. Das Wort steht jetzt im Entwurf der Einheit.');
+      expect(decided).toEqual(['/api/v1/content/word-suggestions/s-1/decide']);
+      await waitFor(() => expect(unitLoads()).toBe(2));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('shows English beside German and marks new English to check (16.4)', async () => {
     const { api } = fakeApi({}, { draft: true, changed: ['v-new', 'd-1-1#0'] });
     render(

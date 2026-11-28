@@ -15,6 +15,7 @@ import {
 } from '@/services/content/contentApi';
 import { MeaningReview } from './MeaningReview';
 import { UnitReviewView, UnitStatus } from './UnitReviewView';
+import { WordSuggestionReview } from './WordSuggestionReview';
 
 export function ContentReview({ api }: { api?: ContentApi }) {
   const { t } = useTranslation('content');
@@ -233,6 +234,12 @@ function UnitPanel({
             </section>
           )}
           <UnitReviewView content={unit.draft} changes={unit.changes} />
+          <WordSuggestionReview
+            unitId={unit.id}
+            canOrder={role === 'admin'}
+            // An accepted word is in the draft: the unit and its place in the lists moved.
+            onUnitChanged={() => Promise.all([load(), onChanged()]).then(() => undefined)}
+          />
           <MeaningReview unitId={unit.id} canDraft={role === 'admin'} />
         </>
       )}

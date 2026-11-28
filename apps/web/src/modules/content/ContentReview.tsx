@@ -3,7 +3,7 @@
  * or send them back to the editors with a note. Admins see the same page; they edit in the
  * admin area. `?unit=bayna-yadayk/3` opens a unit directly.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useRole } from '@/modules/account/useRole';
@@ -141,8 +141,13 @@ function UnitPanel({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Two reloads can overlap (a step above, an accepted word below): only the newest
+  // answer counts, or an older one would bring back the unit before the change.
+  const newestLoad = useRef(0);
   const load = useCallback(async () => {
+    const request = ++newestLoad.current;
     const result = await api.get(id);
+    if (request !== newestLoad.current) return;
     if (!result.ok) return setMessage({ text: result.message });
     setUnit(result.value);
   }, [api, id]);

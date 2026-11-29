@@ -39,8 +39,13 @@ function Review({ api }: { api?: ContentApi }) {
   const [units, setUnits] = useState<UnitSummary[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  // The list is loaded on arrival and again after every change: only the newest answer
+  // counts, or a slow first one would bring back the states from before the change.
+  const newestList = useRef(0);
   const loadList = useCallback(async () => {
+    const request = ++newestList.current;
     const result = await client.list();
+    if (request !== newestList.current) return;
     if (!result.ok) return setMessage(result.message);
     setUnits(result.value.units);
   }, [client]);

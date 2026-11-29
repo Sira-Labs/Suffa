@@ -144,7 +144,14 @@ function fakeApi(
     sent.push({ method, path, body });
     if (path === '/api/v1/content/units')
       return Response.json({ units: [other, detail] });
-    if (method === 'GET') return Response.json(detail);
+    if (method === 'GET') {
+      // The other unit has the same content under its own id, number and title.
+      return Response.json(
+        path.endsWith(`/${other.id}`)
+          ? { ...detail, id: other.id, unit: other.unit, title: other.title }
+          : detail
+      );
+    }
     if (path.endsWith('/check')) {
       detail = { ...detail, checked: true, checkedBy: 'lehrerin@example.org' };
     } else if (path.endsWith('/return')) {
@@ -339,6 +346,10 @@ describe('Inhalte prüfen (teachers)', () => {
         expect(sent.filter((s) => s.path === '/api/v1/content/units').length).toBe(2)
       );
       expect(loads(1)).toBe(1);
+      expect(
+        screen.getByRole('heading', { name: 'Einheit 2: Die Familie' })
+      ).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: /^Einheit 1:/ })).toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }

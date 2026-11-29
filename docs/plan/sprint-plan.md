@@ -747,6 +747,10 @@ what the runs assume until then.
 - Owner: say what "word list curated for Muslims in Europe" should mean (18.4). Blocks:
   nothing built so far. Until then: words from Muslim daily life in Europe are suggested per
   unit for a reviewer to accept; no textbook word is removed (ADR-0034).
+- Owner: say what is built next (2026-11-30). Sprints 1–18 are built as far as they go
+  without the owner; what is left in them is on this list, and the backlog below has no
+  order. Blocks: new stories. Until then: the runs keep the open pull requests green, take
+  dependency updates and fix what breaks; they start nothing from the backlog.
 
 ## Backlog (unscheduled)
 

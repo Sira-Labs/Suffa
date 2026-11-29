@@ -69,6 +69,41 @@ export const content = {
     nothingToPublish:
       'Nichts Neues. Eine Freigabe zu geändertem Deutsch wartet, bis die Einheit selbst veröffentlicht ist.',
   },
+  suggestions: {
+    title: 'Wortvorschläge für diese Einheit',
+    intro:
+      'Wörter aus dem Alltag von Muslimen in Europa, vorgeschlagen von einer KI. Prüfe Arabisch, Umschrift, Deutsch, Wurzel und Plural und korrigiere, was nicht stimmt. Ein angenommenes Wort steht danach im Entwurf der Einheit; Lernende bekommen es erst, wenn die Einheit veröffentlicht ist.',
+    counts: 'Offen: {{open}} · angenommen: {{accepted}} · abgelehnt: {{rejected}}',
+    order: 'Wörter vorschlagen lassen (KI)',
+    ordered_one: '{{count}} Wort vorgeschlagen.',
+    ordered_other: '{{count}} Wörter vorgeschlagen.',
+    decideFirst: 'Neue Vorschläge gibt es, sobald über die offenen entschieden ist.',
+    wordOf: 'Vorschlag „{{word}}“',
+    fields: {
+      ar: 'Arabisch',
+      tr: 'Umschrift',
+      de: 'Deutsch',
+      wurzel: 'Wurzel (leer bei Partikeln)',
+      plural: 'Plural (leer, wenn keiner)',
+    },
+    reason: 'Begründung der KI: {{reason}}',
+    own: 'Von dir bestellt – darüber entscheidet jemand anderes.',
+    accept: 'Annehmen',
+    acceptOf: '„{{word}}“ annehmen',
+    reject: 'Ablehnen',
+    rejectOf: '„{{word}}“ ablehnen',
+    done: {
+      accepted: 'Angenommen. Das Wort steht jetzt im Entwurf der Einheit.',
+      rejected: 'Abgelehnt.',
+    },
+    decided_one: '{{count}} entschiedener Vorschlag',
+    decided_other: '{{count}} entschiedene Vorschläge',
+    status: {
+      suggested: 'offen',
+      accepted: 'angenommen',
+      rejected: 'abgelehnt',
+    },
+  },
   status: {
     checked: 'Geprüft',
     unchecked: 'Nicht geprüft',

@@ -3,7 +3,7 @@
  * or send them back to the editors with a note. Admins see the same page; they edit in the
  * admin area. `?unit=bayna-yadayk/3` opens a unit directly.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useRole } from '@/modules/account/useRole';
@@ -15,6 +15,7 @@ import {
 } from '@/services/content/contentApi';
 import { MeaningReview } from './MeaningReview';
 import { UnitReviewView, UnitStatus } from './UnitReviewView';
+import { WordSuggestionReview } from './WordSuggestionReview';
 
 export function ContentReview({ api }: { api?: ContentApi }) {
   const { t } = useTranslation('content');
@@ -38,8 +39,13 @@ function Review({ api }: { api?: ContentApi }) {
   const [units, setUnits] = useState<UnitSummary[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  // The list is loaded on arrival and again after every change: only the newest answer
+  // counts, or a slow first one would bring back the states from before the change.
+  const newestList = useRef(0);
   const loadList = useCallback(async () => {
+    const request = ++newestList.current;
     const result = await client.list();
+    if (request !== newestList.current) return;
     if (!result.ok) return setMessage(result.message);
     setUnits(result.value.units);
   }, [client]);
@@ -140,8 +146,18 @@ function UnitPanel({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Two reloads can overlap (a step above, an accepted word below): only the newest
+  // answer counts, or an older one would bring back the unit before the change.
+  const newestLoad = useRef(0);
+  // The unit this panel shows. A reload asked for by a request that began under another
+  // unit (a word accepted just before the reader moved on) must not put that unit here.
+  const shownId = useRef(id);
+  shownId.current = id;
   const load = useCallback(async () => {
+    if (id !== shownId.current) return;
+    const request = ++newestLoad.current;
     const result = await api.get(id);
+    if (request !== newestLoad.current) return;
     if (!result.ok) return setMessage({ text: result.message });
     setUnit(result.value);
   }, [api, id]);
@@ -233,6 +249,12 @@ function UnitPanel({
             </section>
           )}
           <UnitReviewView content={unit.draft} changes={unit.changes} />
+          <WordSuggestionReview
+            unitId={unit.id}
+            canOrder={role === 'admin'}
+            // An accepted word is in the draft: the unit and its place in the lists moved.
+            onUnitChanged={() => Promise.all([load(), onChanged()]).then(() => undefined)}
+          />
           <MeaningReview unitId={unit.id} canDraft={role === 'admin'} />
         </>
       )}

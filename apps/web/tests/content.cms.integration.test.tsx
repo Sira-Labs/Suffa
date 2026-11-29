@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { ContentReview } from '@/modules/content/ContentReview';
 import { ContentAdmin } from '@/modules/admin/ContentAdmin';
 import { parseExample } from '@/modules/content/UnitEditor';
@@ -144,7 +144,14 @@ function fakeApi(
     sent.push({ method, path, body });
     if (path === '/api/v1/content/units')
       return Response.json({ units: [other, detail] });
-    if (method === 'GET') return Response.json(detail);
+    if (method === 'GET') {
+      // The other unit has the same content under its own id, number and title.
+      return Response.json(
+        path.endsWith(`/${other.id}`)
+          ? { ...detail, id: other.id, unit: other.unit, title: other.title }
+          : detail
+      );
+    }
     if (path.endsWith('/check')) {
       detail = { ...detail, checked: true, checkedBy: 'lehrerin@example.org' };
     } else if (path.endsWith('/return')) {
@@ -224,6 +231,128 @@ describe('Inhalte prüfen (teachers)', () => {
       'disabled',
       true
     );
+  });
+
+  it('loads the unit again when a suggested word was accepted into its draft (18.4)', async () => {
+    const { api, sent } = fakeApi();
+    const suggested = {
+      id: 's-1',
+      ar: 'إِفْطار',
+      tr: 'ifṭār',
+      de: 'Fastenbrechen',
+      wurzel: 'ف-ط-ر',
+      plural: null,
+      reason: null,
+      model: 'fake-model',
+      status: 'suggested',
+      decidedAt: null,
+      wordId: null,
+      own: false,
+    };
+    // The section talks to the API itself: its requests go through the browser's fetch.
+    const decided: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input);
+        if (!path.includes('word-suggestions')) {
+          return Response.json({ error: 'not_found' }, { status: 404 });
+        }
+        if (init?.method === 'POST') {
+          decided.push(path);
+          return Response.json({ suggestion: { ...suggested, status: 'accepted' } });
+        }
+        return Response.json({ suggestions: decided.length > 0 ? [] : [suggested] });
+      })
+    );
+    try {
+      render(
+        <MemoryRouter initialEntries={['/inhalte?unit=bayna-yadayk/1']}>
+          <ContentReview api={api} />
+        </MemoryRouter>
+      );
+      const unitLoads = () =>
+        sent.filter(
+          (s) => s.method === 'GET' && s.path === '/api/v1/content/units/bayna-yadayk/1'
+        ).length;
+      await userEvent.click(
+        await screen.findByRole('button', { name: '„Fastenbrechen“ annehmen' })
+      );
+      await screen.findByText('Angenommen. Das Wort steht jetzt im Entwurf der Einheit.');
+      expect(decided).toEqual(['/api/v1/content/word-suggestions/s-1/decide']);
+      await waitFor(() => expect(unitLoads()).toBe(2));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not put a unit back that the reader left while a word was being accepted', async () => {
+    const { api, sent } = fakeApi();
+    let finish = (_: Response) => undefined as void;
+    const deciding = new Promise<Response>((resolve) => (finish = resolve));
+    const suggested = {
+      id: 's-1',
+      ar: 'إِفْطار',
+      tr: 'ifṭār',
+      de: 'Fastenbrechen',
+      wurzel: '',
+      plural: null,
+      reason: null,
+      model: 'fake-model',
+      status: 'suggested',
+      decidedAt: null,
+      wordId: null,
+      own: false,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input);
+        if (init?.method === 'POST') return deciding;
+        return Response.json({
+          suggestions: path.includes('/bayna-yadayk/1/') ? [suggested] : [],
+        });
+      })
+    );
+    // As the browser's forward button does it: another unit, the same page.
+    function Forward() {
+      const navigate = useNavigate();
+      return (
+        <button type="button" onClick={() => navigate('/inhalte?unit=bayna-yadayk/2')}>
+          forward
+        </button>
+      );
+    }
+    try {
+      render(
+        <MemoryRouter initialEntries={['/inhalte?unit=bayna-yadayk/1']}>
+          <Forward />
+          <ContentReview api={api} />
+        </MemoryRouter>
+      );
+      await userEvent.click(
+        await screen.findByRole('button', { name: '„Fastenbrechen“ annehmen' })
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'forward' }));
+      const loads = (unit: number) =>
+        sent.filter(
+          (s) =>
+            s.method === 'GET' && s.path === `/api/v1/content/units/bayna-yadayk/${unit}`
+        ).length;
+      await waitFor(() => expect(loads(2)).toBe(1));
+      finish(Response.json({ suggestion: { ...suggested, status: 'accepted' } }));
+      // The lists hear of the accepted word; the unit left behind is not loaded again.
+      await waitFor(() =>
+        expect(sent.filter((s) => s.path === '/api/v1/content/units').length).toBe(2)
+      );
+      expect(loads(1)).toBe(1);
+      expect(
+        screen.getByRole('heading', { name: 'Einheit 2: Die Familie' })
+      ).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: /^Einheit 1:/ })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('shows English beside German and marks new English to check (16.4)', async () => {

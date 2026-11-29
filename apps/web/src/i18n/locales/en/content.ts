@@ -68,6 +68,41 @@ export const content: Messages<typeof de> = {
     nothingToPublish:
       'Nothing new. An approval for changed German waits until the unit itself is published.',
   },
+  suggestions: {
+    title: 'Suggested words for this unit',
+    intro:
+      'Words from the everyday life of Muslims in Europe, suggested by an AI. Check the Arabic, transliteration, German, root and plural, and correct what is wrong. An accepted word is then part of the unit’s draft; learners get it only once the unit is published.',
+    counts: 'Open: {{open}} · accepted: {{accepted}} · rejected: {{rejected}}',
+    order: 'Have words suggested (AI)',
+    ordered_one: '{{count}} word suggested.',
+    ordered_other: '{{count}} words suggested.',
+    decideFirst: 'New suggestions are available once the open ones are decided.',
+    wordOf: 'Suggestion “{{word}}”',
+    fields: {
+      ar: 'Arabic',
+      tr: 'Transliteration',
+      de: 'German',
+      wurzel: 'Root (empty for particles)',
+      plural: 'Plural (empty if none)',
+    },
+    reason: 'The AI’s reason: {{reason}}',
+    own: 'Ordered by you – someone else decides on it.',
+    accept: 'Accept',
+    acceptOf: 'Accept “{{word}}”',
+    reject: 'Reject',
+    rejectOf: 'Reject “{{word}}”',
+    done: {
+      accepted: 'Accepted. The word is now in the unit’s draft.',
+      rejected: 'Rejected.',
+    },
+    decided_one: '{{count}} decided suggestion',
+    decided_other: '{{count}} decided suggestions',
+    status: {
+      suggested: 'open',
+      accepted: 'accepted',
+      rejected: 'rejected',
+    },
+  },
   status: {
     checked: 'Checked',
     unchecked: 'Not checked',

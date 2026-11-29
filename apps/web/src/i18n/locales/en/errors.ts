@@ -57,6 +57,20 @@ export const errors: Messages<typeof de> = {
     ai_quota: 'The AI allowance for today is used up.',
     ai_failed: 'The AI did not return a usable translation. Please try again.',
   },
+  wordSuggestions: {
+    second_factor_required: 'Please confirm the code from your authenticator app first.',
+    own_suggestion: 'You ordered this suggestion yourself. Someone else decides on it.',
+    already_decided: 'This suggestion has been decided meanwhile.',
+    duplicate_word: 'Another unit of the course has this word by now.',
+    unit_changed:
+      'The unit has been changed meanwhile. It is up to date now: please decide again.',
+    invalid_word: 'The word cannot be taken over like this:',
+    decide_first: 'Please decide on the open suggestions first.',
+    nothing_new: 'The AI only named words the course already has.',
+    ai_unavailable: 'No AI model is set up for word suggestions on this server.',
+    ai_quota: 'The AI allowance for today is used up.',
+    ai_failed: 'The AI did not return usable words. Please try again.',
+  },
   bookSync: {
     stale_revision:
       'Someone changed the timings in the meantime. Reload the page and tap along again.',

@@ -144,7 +144,12 @@ function UnitPanel({
   // Two reloads can overlap (a step above, an accepted word below): only the newest
   // answer counts, or an older one would bring back the unit before the change.
   const newestLoad = useRef(0);
+  // The unit this panel shows. A reload asked for by a request that began under another
+  // unit (a word accepted just before the reader moved on) must not put that unit here.
+  const shownId = useRef(id);
+  shownId.current = id;
   const load = useCallback(async () => {
+    if (id !== shownId.current) return;
     const request = ++newestLoad.current;
     const result = await api.get(id);
     if (request !== newestLoad.current) return;

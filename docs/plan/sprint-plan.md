@@ -722,6 +722,13 @@ it reaches learners. Decisions:
   for "Lies einen Dialog" and "Höre einen Dialog ganz an" (once per dialogue and day, no
   extra XP); before, only the first time ever counted, so the quests got stuck once a unit's
   dialogues were done (ADR-0016).
+- **2026-12-01 — security fixes in dependencies (#92):** `npm audit` named packages the
+  running API uses. Every fix inside the declared version ranges is taken in a pull request
+  of its own, based on `main` so that it can be merged before the stack: hono (middleware
+  skipped for some route sets), @hono/node-server, nodemailer, nanoid, postcss. Still to do,
+  one run each because they need a major version: zod 3 → 4, i18next 25 → 26, vite 5 and
+  vitest 2. The remaining @hono/node-server finding is about `serveStatic`, which the API
+  does not use.
 
 ## Waiting on the owner
 
@@ -747,6 +754,10 @@ what the runs assume until then.
 - Owner: say what "word list curated for Muslims in Europe" should mean (18.4). Blocks:
   nothing built so far. Until then: words from Muslim daily life in Europe are suggested per
   unit for a reviewer to accept; no textbook word is removed (ADR-0034).
+- Owner: say what is built next (2026-11-30). Sprints 1–18 are built as far as they go
+  without the owner; what is left in them is on this list, and the backlog below has no
+  order. Blocks: new stories. Until then: the runs keep the open pull requests green, take
+  dependency updates and fix what breaks; they start nothing from the backlog.
 
 ## Backlog (unscheduled)
 

@@ -13,7 +13,7 @@ import { YouTubeError, type YouTubeClient } from './youtube.js';
 export const IMPORTS_QUEUE: QueueName = 'imports';
 
 export const ImportJob = z.discriminatedUnion('task', [
-  z.object({ task: z.literal('youtube'), channelId: z.string().uuid() }),
+  z.object({ task: z.literal('youtube'), channelId: z.guid() }),
   z.object({ task: z.literal('youtube-all') }),
 ]);
 

@@ -47,7 +47,7 @@ const RawEnvSchema = z.object({
   SUFFA_ROLE: z.enum(['api', 'worker']).default('api'),
   SUFFA_PORT: z.coerce.number().int().min(1).max(65535).default(8000),
   SUFFA_DATABASE_URL: z
-    .string({ required_error: 'SUFFA_DATABASE_URL is required' })
+    .string({ error: 'SUFFA_DATABASE_URL is required' })
     .regex(/^postgres(ql)?:\/\/.+/, 'SUFFA_DATABASE_URL must be a postgres:// URL'),
   SUFFA_DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   SUFFA_AUTH_SECRET: z.string().optional(),

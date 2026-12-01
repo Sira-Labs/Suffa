@@ -39,7 +39,7 @@ export interface MediaRouteDeps {
   letGoRecording?: (mediaId: string) => Promise<boolean>;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const NewUpload = z
   .object({
     title: z.string().trim().min(1).max(120),

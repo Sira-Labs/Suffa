@@ -33,7 +33,7 @@ export interface VideoRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const PlaylistId = z
   .string()
   .regex(/^(PL|UU|OL|FL|LL)[A-Za-z0-9_-]{10,40}$/, 'playlist id');

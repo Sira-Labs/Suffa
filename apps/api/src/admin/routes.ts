@@ -26,7 +26,7 @@ const MAX_LIMIT = 200;
 
 const Cursor = z.object({
   createdAt: z.string().datetime({ offset: true }),
-  id: z.string().uuid(),
+  id: z.guid(),
 });
 
 const UsersQuery = z.object({
@@ -89,7 +89,7 @@ export function createAdminRoutes(deps: AdminRouteDeps): Hono<ActorEnv> {
     authorize(deps.auth, 'admin:users:write', deps.log),
     async (c) => {
       const actor = c.get('actor');
-      const id = z.string().uuid().safeParse(c.req.param('id'));
+      const id = z.guid().safeParse(c.req.param('id'));
       if (!id.success) return c.json({ error: 'not_found' }, 404);
       let body: unknown;
       try {

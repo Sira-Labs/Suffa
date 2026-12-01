@@ -40,7 +40,7 @@ export interface ClassSpiritRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const ChallengeBody = z
   .object({
     template: z.enum(CHALLENGE_TEMPLATES),
@@ -55,11 +55,11 @@ const BadgeBody = z
     message: z.string().trim().max(200).default(''),
   })
   .strict();
-const AwardBody = z.object({ userId: z.string().uuid() }).strict();
+const AwardBody = z.object({ userId: z.guid() }).strict();
 const ShoutoutBody = z
   .object({
     message: z.string().trim().min(1).max(280),
-    userId: z.string().uuid().nullish(),
+    userId: z.guid().nullish(),
   })
   .strict();
 

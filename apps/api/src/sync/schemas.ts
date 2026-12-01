@@ -60,7 +60,7 @@ export const SYNC_SCHEMAS = {
     units: z.array(z.number().int().min(0).max(1000)).max(100),
     score: z.number().int().min(0),
     total: z.number().int().min(0),
-    items: z.array(z.record(z.unknown())).max(500),
+    items: z.array(z.record(z.string(), z.unknown())).max(500),
     startedAt: isoTimestamp,
     finishedAt: isoTimestamp,
   }),
@@ -88,7 +88,7 @@ export const SYNC_SCHEMAS = {
     // Colour scheme (story 18.1): 'class' or none follows the class, else one of the palettes.
     palette: z.enum(['class', ...PALETTE_IDS]).nullish(),
     // The class that shapes the app for a learner in several (none: the first joined).
-    mainClassId: z.string().uuid().nullish(),
+    mainClassId: z.guid().nullish(),
   }),
   user_vocab: z.object({
     ...base,

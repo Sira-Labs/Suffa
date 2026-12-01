@@ -30,7 +30,7 @@ export interface DriveRouteDeps {
   log: Pick<Logger, 'info' | 'warn' | 'error'>;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const Import = z
   .object({
     fileIds: z

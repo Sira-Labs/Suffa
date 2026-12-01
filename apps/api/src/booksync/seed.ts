@@ -24,8 +24,9 @@ const SeedFile = z.object({
   lessons: z.array(
     z.object({
       lesson: z.number().int().min(1).max(99),
-      pages: z.unknown(),
-      lines: z.unknown(),
+      // May be missing, as before zod 4: what is there is checked further down.
+      pages: z.unknown().optional(),
+      lines: z.unknown().optional(),
     })
   ),
 });

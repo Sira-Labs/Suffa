@@ -36,7 +36,8 @@ const LessonParams = BookParams.extend({
 const SaveBody = z
   .object({
     revision: z.number().int().min(0),
-    pages: z.unknown(),
+    // May be missing, as before zod 4: the check of the content says what is wrong (422).
+    pages: z.unknown().optional(),
     lines: z.unknown().optional(),
   })
   .strict();

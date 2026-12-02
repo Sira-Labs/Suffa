@@ -156,7 +156,7 @@ export function createMeaningRoutes(deps: MeaningRouteDeps): Hono<ActorEnv> {
     small,
     guard('content:review'),
     async (c) => {
-      const id = z.string().uuid().safeParse(c.req.param('id'));
+      const id = z.guid().safeParse(c.req.param('id'));
       if (!id.success) return c.json({ error: 'not_found' }, 404);
       const body = ReviewBody.safeParse(await c.req.json().catch(() => null));
       if (!body.success) return c.json({ error: 'invalid_body' }, 400);

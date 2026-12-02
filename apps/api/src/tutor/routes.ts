@@ -63,12 +63,12 @@ export interface TutorRouteDeps {
 
 const Turn = z
   .object({
-    conversationId: z.string().uuid().optional(),
+    conversationId: z.guid().optional(),
     message: z.string().trim().min(1).max(2000),
     context: z
       .object({
         unit: z.number().int().min(1).max(MAX_UNIT).optional(),
-        mediaId: z.string().uuid().optional(),
+        mediaId: z.guid().optional(),
         atSec: z
           .number()
           .min(0)
@@ -84,7 +84,7 @@ const Rating = z
   .object({ rating: z.union([z.literal(1), z.literal(-1), z.null()]) })
   .strict();
 const Settings = z.object({ tutorLanguage: z.enum(['de', 'en']) }).strict();
-const Id = z.string().uuid();
+const Id = z.guid();
 const GradeBody = z
   .object({
     kind: z.enum(['writing', 'speech']),

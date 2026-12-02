@@ -41,7 +41,7 @@ export interface InteractiveRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const NewCheckpoint = z
   .object({
     atSec: z

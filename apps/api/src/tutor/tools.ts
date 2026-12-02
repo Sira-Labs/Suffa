@@ -80,7 +80,7 @@ export const TUTOR_TOOLS: ToolSpec[] = [
 const Query = z.object({ query: z.string().trim().min(1).max(100) });
 const Root = z.object({ root: z.string().trim().min(1).max(20) });
 const Segment = z.object({
-  mediaId: z.string().uuid(),
+  mediaId: z.guid(),
   atSec: z
     .number()
     .min(0)

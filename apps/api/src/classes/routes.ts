@@ -41,7 +41,7 @@ export interface ClassRouteDeps {
   publicUrl: string;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 // Unit positions are counted within the course; no course has more than 99 units per book.
 const AreaRule = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('open') }).strict(),
@@ -51,8 +51,9 @@ const AreaRule = z.discriminatedUnion('mode', [
 const SettingsBody = z
   .object({
     palette: z.enum(PALETTE_IDS).optional(),
+    // Only the areas a teacher changed are sent: a record over an enum would ask for all.
     unlocks: z
-      .record(z.enum(AREA_IDS as unknown as [AreaId, ...AreaId[]]), AreaRule)
+      .partialRecord(z.enum(AREA_IDS as unknown as [AreaId, ...AreaId[]]), AreaRule)
       .optional(),
   })
   .strict()

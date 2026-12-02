@@ -34,7 +34,7 @@ export interface QuizRouteDeps {
   heartbeatMs?: number;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const CreateBody = z
   .object({ count: z.number().int().min(1).max(MAX_QUESTIONS).optional() })
   .strict();

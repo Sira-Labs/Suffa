@@ -22,9 +22,9 @@ export interface CertificateRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const AwardBody = z
-  .object({ userId: z.string().uuid(), unit: z.number().int().min(1).max(MAX_UNIT) })
+  .object({ userId: z.guid(), unit: z.number().int().min(1).max(MAX_UNIT) })
   .strict();
 
 const STATUS = {

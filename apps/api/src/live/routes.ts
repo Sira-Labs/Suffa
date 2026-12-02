@@ -77,7 +77,7 @@ export interface LiveRouteDeps {
  */
 export const HAND_CHANGES_PER_MINUTE = 20;
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const CreateBody = z

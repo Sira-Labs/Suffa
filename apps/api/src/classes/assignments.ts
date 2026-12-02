@@ -125,7 +125,7 @@ export interface AssignmentRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const NewAssignment = z
   .object({
     kind: z.enum(['unit', 'recording']),

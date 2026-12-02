@@ -66,7 +66,7 @@ export function createSpeechRoutes(deps: SpeechRouteDeps): Hono<ActorEnv> {
   };
 
   const manage = authorize(deps.auth, 'class:manage', deps.log, async (c, actor) => {
-    const id = z.string().uuid().safeParse(c.req.param('id'));
+    const id = z.guid().safeParse(c.req.param('id'));
     return id.success ? deps.classes.scope(id.data, actor.id) : { classRole: null };
   });
 

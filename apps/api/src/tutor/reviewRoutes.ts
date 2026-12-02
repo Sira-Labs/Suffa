@@ -20,7 +20,7 @@ export interface ReviewRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const Verdict = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('confirm') }).strict(),
   z

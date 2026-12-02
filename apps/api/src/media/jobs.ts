@@ -18,12 +18,12 @@ export const MEDIA_QUEUE: QueueName = 'media';
 export const TRANSCODE_EXPIRE_SECONDS = 4 * 60 * 60;
 
 export const MediaJob = z.discriminatedUnion('task', [
-  z.object({ task: z.literal('transcode'), mediaId: z.string().uuid() }),
-  z.object({ task: z.literal('import'), mediaId: z.string().uuid() }),
-  z.object({ task: z.literal('transcribe'), mediaId: z.string().uuid() }),
-  z.object({ task: z.literal('summarize'), mediaId: z.string().uuid() }),
-  z.object({ task: z.literal('suggest'), mediaId: z.string().uuid() }),
-  z.object({ task: z.literal('live-recording'), mediaId: z.string().uuid() }),
+  z.object({ task: z.literal('transcode'), mediaId: z.guid() }),
+  z.object({ task: z.literal('import'), mediaId: z.guid() }),
+  z.object({ task: z.literal('transcribe'), mediaId: z.guid() }),
+  z.object({ task: z.literal('summarize'), mediaId: z.guid() }),
+  z.object({ task: z.literal('suggest'), mediaId: z.guid() }),
+  z.object({ task: z.literal('live-recording'), mediaId: z.guid() }),
 ]);
 
 /** How often the worker looks at a running live recording. */

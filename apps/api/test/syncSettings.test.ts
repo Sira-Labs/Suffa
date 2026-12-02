@@ -49,3 +49,24 @@ describe('settings sync schema: course (ADR-0025)', () => {
     );
   });
 });
+
+describe('settings sync schema: ids of classes', () => {
+  // Class ids are checked for their shape only, as before zod 4: its `uuid()` also asks for a
+  // version and variant, which would refuse ids that are in use.
+  it('takes any id of the 8-4-4-4-12 shape and nothing else', () => {
+    for (const mainClassId of [
+      '0b6f0c0e-5d0f-4b8a-9b3e-2f6d1c9a7e11',
+      '00000000-0000-0000-0000-000000000001',
+      null,
+    ]) {
+      expect(SYNC_SCHEMAS.settings.safeParse({ ...settings, mainClassId }).success).toBe(
+        true
+      );
+    }
+    for (const mainClassId of ['', 'class-1', '0b6f0c0e5d0f4b8a9b3e2f6d1c9a7e11', 7]) {
+      expect(SYNC_SCHEMAS.settings.safeParse({ ...settings, mainClassId }).success).toBe(
+        false
+      );
+    }
+  });
+});

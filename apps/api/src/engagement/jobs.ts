@@ -16,7 +16,7 @@ export const ENGAGEMENT_QUEUE: QueueName = 'engagement';
 /** Wait this long after a push before recomputing (later pushes move it). */
 export const RECOMPUTE_DEBOUNCE_SECONDS = 20;
 
-export const EngagementJob = z.object({ userId: z.string().uuid() });
+export const EngagementJob = z.object({ userId: z.guid() });
 
 /** Asks the worker to recompute a learner's engagement (used by the sync push). */
 export function requestRecompute(boss: Pick<PgBoss, 'sendDebounced'>) {

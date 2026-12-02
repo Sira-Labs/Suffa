@@ -49,7 +49,7 @@ const MIN_SHARED_BYTES = 512;
 const MAX_TEXT_LENGTH = 300;
 const PLAY_URL_SECONDS = 60 * 60;
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const Review = z
   .object({
     comment: z.string().trim().max(500).nullable().optional(),

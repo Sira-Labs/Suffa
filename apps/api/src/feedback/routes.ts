@@ -46,7 +46,7 @@ const NewFeedback = z
   .strict();
 
 const ListQuery = z.object({
-  before: z.string().uuid().optional(),
+  before: z.guid().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(DEFAULT_LIMIT),
 });
 
@@ -112,7 +112,7 @@ export function createFeedbackRoutes(deps: FeedbackRouteDeps): Hono<ActorEnv> {
     '/admin/feedback/:id',
     authorize(deps.auth, 'admin:feedback', deps.log),
     async (c) => {
-      const id = z.string().uuid().safeParse(c.req.param('id'));
+      const id = z.guid().safeParse(c.req.param('id'));
       const body = StatusPatch.safeParse(await jsonBody(c));
       if (!id.success || !body.success) return c.json({ error: 'invalid_body' }, 400);
       return (await deps.repo.setStatus(id.data, body.data.status))

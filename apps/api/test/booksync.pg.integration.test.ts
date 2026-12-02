@@ -161,6 +161,12 @@ describe.skipIf(!url)('Book sync (Postgres)', () => {
       issues: ['pages.1: starts before the page before'],
     });
     expect((await call('PUT', `${BOOK}/2`, 'admin', { pages })).status).toBe(400);
+    // Without pages the content check answers, with what is wrong, not the shape check.
+    const none = await call('PUT', `${BOOK}/2`, 'admin', { revision: 0 });
+    expect([none.status, ((await none.json()) as { error: string }).error]).toEqual([
+      422,
+      'invalid_sync',
+    ]);
     expect(
       (await call('PUT', `${BOOK}/100`, 'admin', { revision: 0, pages })).status
     ).toBe(404);

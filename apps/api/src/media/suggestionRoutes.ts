@@ -32,7 +32,7 @@ export interface SuggestionRouteDeps {
   log: AuthorizeLog;
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const Decision = z.object({ decision: z.enum(['accept', 'dismiss']) }).strict();
 
 export function createSuggestionRoutes(deps: SuggestionRouteDeps): Hono<ActorEnv> {

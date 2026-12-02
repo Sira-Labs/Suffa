@@ -29,7 +29,7 @@ export interface SummaryRouteDeps {
   log: AuthorizeLog & { info(obj: object, msg: string): void };
 }
 
-const Uuid = z.string().uuid();
+const Uuid = z.guid();
 const Publish = z.object({ published: z.boolean() }).strict();
 
 export function createSummaryRoutes(deps: SummaryRouteDeps): Hono<ActorEnv> {

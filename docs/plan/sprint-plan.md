@@ -731,8 +731,13 @@ it reaches learners. Decisions:
   input. Where zod 4 behaves differently, the API keeps what it did: ids are checked for
   their shape only, a class's unlock rules may name some areas, book sync fields may be
   absent. Left as zod 4 has it: full ISO timestamps, no whole numbers above 2^53-1, and the
-  wording of its messages. Still to do, one run each: react-router 7 (new finding), i18next
-  25 → 26, vite 5 and vitest 2.
+  wording of its messages.
+- **2026-12-05 — second round of security fixes inside the version ranges:** react-router
+  7.18.7 (route manifest could be made to grow without limit), ws 8.23.1, fast-uri 3.1.9,
+  js-yaml 4.3.2, and build and lint tools (cross-spawn, brace-expansion, browserslist,
+  terser, typescript-eslint, workbox-build). `npm audit` goes from 31 findings to 14. What
+  is left needs a major version, one run each: i18next 25 → 26, then vite 5 with vitest 2
+  (they move together, with the PWA plugin and the coverage tool).
 
 ## Waiting on the owner
 

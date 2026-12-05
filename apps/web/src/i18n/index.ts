@@ -30,7 +30,6 @@ void i18n.use(initReactI18next).init({
   returnNull: false,
   // Synchronous init: the first render already has the German texts.
   initAsync: false,
-  showSupportNotice: false,
 });
 
 /** Loads a language's catalogues once (German is always there). */

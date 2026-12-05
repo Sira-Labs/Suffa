@@ -738,6 +738,16 @@ it reaches learners. Decisions:
   terser, typescript-eslint, workbox-build). `npm audit` goes from 31 findings to 14. What
   is left needs a major version, one run each: i18next 25 → 26, then vite 5 with vitest 2
   (they move together, with the PWA plugin and the coverage tool).
+- **2026-12-06 — i18next 27 and react-i18next 18:** closes the i18next finding (a crafted
+  resource could corrupt shared built-in objects); `npm audit` goes from 14 findings to 13.
+  - Straight to 27 instead of 26: the fix is in both, 27 is the maintained line, and one
+    migration is less work than two.
+  - Nothing in the app relied on a changed default: `fallbackLng` is set, the catalogue test
+    already forbids empty texts (27 treats them as missing), the catalogues contain no HTML
+    entities (`Trans` now always decodes them), and every `t()` call already passed its
+    variables (27 checks that in the types). The only code change is dropping
+    `showSupportNotice`, an option 26 removed together with the notice.
+  - Left for the next run: vite 5 with vitest 2.
 
 ## Waiting on the owner
 

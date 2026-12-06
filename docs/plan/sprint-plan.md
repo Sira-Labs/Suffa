@@ -748,6 +748,18 @@ it reaches learners. Decisions:
     variables (27 checks that in the types). The only code change is dropping
     `showSupportNotice`, an option 26 removed together with the notice.
   - Left for the next run: vite 5 with vitest 2.
+- **2026-12-07 — vite 8, vitest 5 and their plugins:** vite 5 → 8, vitest 2 → 5 (with the
+  coverage tool), vite-plugin-pwa 0.20 → 2, @vitejs/plugin-react 4 → 6. `npm audit` goes
+  from 13 findings to 5, none critical or high.
+  - vite 8 bundles with Rolldown, which has no object form of `manualChunks`: the same five
+    chunks (react, charts, db, track-processors, sentry) are now `codeSplitting` groups.
+    Compared with the old build: same files, same preloads, same precache list plus the
+    small Rolldown runtime chunk.
+  - The three shared packages now declare vitest themselves. They had found it only because
+    npm happened to place it at the repository root.
+  - What is left has no fix to take: workbox-build ships an old glob (build time only, newest
+    version affected too), and the @hono/node-server finding concerns `serveStatic`, which
+    the API does not use; its fix is a major version for another run.
 
 ## Waiting on the owner
 

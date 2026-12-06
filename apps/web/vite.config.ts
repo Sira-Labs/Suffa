@@ -144,25 +144,37 @@ export default defineConfig({
     // Never inline fonts as data: URIs: the CSP allows fonts from 'self' only, and small
     // @fontsource subsets fall under Vite's 4 kB inline limit.
     assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/i.test(file) ? false : undefined),
-    rollupOptions: {
+    rolldownOptions: {
       // The app, and the page LiveKit Egress records live lessons from (ADR-0029).
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         record: fileURLToPath(new URL('./live-record.html', import.meta.url)),
       },
       output: {
-        // Heavyweight libraries in their own chunks (better caching).
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          charts: ['recharts'],
-          db: ['dexie'],
-          // Camera backgrounds: loaded only when someone picks one, never precached.
-          'track-processors': ['@livekit/track-processors'],
-          // The wrapper must go into the chunk too, otherwise it lands in the main bundle and
-          // pulls Sentry in statically (modulepreload for everyone, even without error tracking).
-          sentry: [
-            '@sentry/browser',
-            fileURLToPath(new URL('./src/services/sentryClient.ts', import.meta.url)),
+        codeSplitting: {
+          // Heavyweight libraries in their own chunks (better caching). A group also takes
+          // the dependencies of its modules; `react` comes first so the others leave it there.
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 2,
+            },
+            { name: 'charts', test: /node_modules[\\/]recharts[\\/]/, priority: 1 },
+            { name: 'db', test: /node_modules[\\/]dexie[\\/]/, priority: 1 },
+            // Camera backgrounds: loaded only when someone picks one, never precached.
+            {
+              name: 'track-processors',
+              test: /node_modules[\\/]@livekit[\\/]track-processors[\\/]/,
+              priority: 1,
+            },
+            // The wrapper must go into the chunk too, otherwise it lands in the main bundle and
+            // pulls Sentry in statically (modulepreload for everyone, even without error tracking).
+            {
+              name: 'sentry',
+              test: /node_modules[\\/]@sentry[\\/]|[\\/]src[\\/]services[\\/]sentryClient\.ts$/,
+              priority: 1,
+            },
           ],
         },
       },

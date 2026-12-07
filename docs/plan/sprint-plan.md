@@ -760,6 +760,12 @@ it reaches learners. Decisions:
   - What is left has no fix to take: workbox-build ships an old glob (build time only, newest
     version affected too), and the @hono/node-server finding concerns `serveStatic`, which
     the API does not use; its fix is a major version for another run.
+- **2026-12-08 — @hono/node-server 2:** 1.19.19 → 2.1.11; `npm audit` goes from 5 findings
+  to 4. Version 2 drops Node 18 and the Vercel adapter, neither used here; the API only
+  calls `serve()`, which is unchanged. The 1.x line gets security fixes only, which is the
+  reason to move although the open finding (`serveStatic`) never applied to the API.
+  - What is left (workbox-build's old glob and minimatch, build time only) has no fixed
+    release yet. Dependency work stops here until one appears.
 
 ## Waiting on the owner
 

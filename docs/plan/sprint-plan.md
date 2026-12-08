@@ -766,6 +766,14 @@ it reaches learners. Decisions:
   reason to move although the open finding (`serveStatic`) never applied to the API.
   - What is left (workbox-build's old glob and minimatch, build time only) has no fixed
     release yet. Dependency work stops here until one appears.
+- **2026-12-09 — updates inside the version ranges:** lockfile only. AWS SDK for S3
+  3.1187, Sentry 11.24, hono 4.13.24, nodemailer 10.6.5, pg 8.23.1, dexie 4.4.7, the fonts,
+  and test and lint tools. No finding closes or opens (`npm audit` stays at 4).
+  - Not pg-boss (12.33 → 12.41): the newer version moves its queue schema from 42 to 48 at
+    start, and a release that is still running, or one rolled back to, would meet a schema
+    it does not know. It needs its own change with a look at how pg-boss handles that.
+  - Not better-auth (pinned at 1.7.7): sign-in is shared with ʿArḍa and moves on purpose,
+    not with a general update.
 
 ## Waiting on the owner
 

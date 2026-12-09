@@ -774,6 +774,16 @@ it reaches learners. Decisions:
     it does not know. It needs its own change with a look at how pg-boss handles that.
   - Not better-auth (pinned at 1.7.7): sign-in is shared with ʿArḍa and moves on purpose,
     not with a general update.
+- **2026-12-10 — pg-boss 12.41:** the update held back the day before, after checking what
+  its queue schema change (42 → 48) means for a release that is still running.
+  - The six steps only add: columns, one table, indexes. Nothing an older version reads is
+    dropped or renamed.
+  - pg-boss accepts a schema newer than its own at start, on purpose, for rolling upgrades
+    and rollbacks. Tried on a scratch database with both versions: 12.33 starts on schema
+    48, sends and works jobs, and leaves the schema at 48; jobs sent by either version are
+    worked by the other.
+  - So a rollback of the app needs no rollback of the queue schema, which is the rule
+    migrations here follow anyway.
 
 ## Waiting on the owner
 

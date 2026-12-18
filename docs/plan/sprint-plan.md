@@ -784,6 +784,14 @@ it reaches learners. Decisions:
     worked by the other.
   - So a rollback of the app needs no rollback of the queue schema, which is the rule
     migrations here follow anyway.
+- **2026-12-19 — second round of updates inside the version ranges:** AWS
+  SDK for S3 3.1194, Sentry 11.28, hono 4.13.27, @hono/node-server 2.1.13, nodemailer
+  10.6.7, react-router 7.18.8, pg-boss 12.43, vite 8.4.4, and type and lint packages. `npm audit` stays
+  at 4.
+  - pg-boss moves its queue schema once more (48 → 49): one index on the job table, built
+    in the background. Nothing an older version reads changes, as on 2026-12-10.
+  - vite 8.4.4 needed its floor raised in `apps/web/package.json`: a plain `npm update`
+    stops on a peer check of the React plugin that the new version in fact satisfies.
 
 ## Waiting on the owner
 

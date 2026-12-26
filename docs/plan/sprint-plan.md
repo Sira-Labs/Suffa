@@ -792,6 +792,16 @@ it reaches learners. Decisions:
     in the background. Nothing an older version reads changes, as on 2026-12-10.
   - vite 8.4.4 needed its floor raised in `apps/web/package.json`: a plain `npm update`
     stops on a peer check of the React plugin that the new version in fact satisfies.
+- **2026-12-27 — better-auth 1.7.32 (security):** `better-auth` and `@better-auth/passkey`
+  1.7.7 → 1.7.32, still pinned to one exact version. Closes a high finding in better-auth
+  up to 1.7.15 (a phone number could be claimed before it was verified).
+  - Suffa does not use the phone-number sign-in, so the finding did not apply; the update is
+    taken because the pinned version is 25 patch releases behind on the sign-in code.
+  - **Auth change, for the ʿArḍa port:** version only. No change to Suffa's auth code, its
+    tables or its settings; link, code and passkey sign-in behave as before in the tests.
+  - Not in this change: jsdom 25 → 31 (a high finding in its HTML parser, test tooling
+    only). The new version names elements differently and has no `Blob.stream`, which fails
+    seven web tests; that is the next run's work.
 
 ## Waiting on the owner
 
@@ -821,6 +831,11 @@ what the runs assume until then.
   without the owner; what is left in them is on this list, and the backlog below has no
   order. Blocks: new stories. Until then: the runs keep the open pull requests green, take
   dependency updates and fix what breaks; they start nothing from the backlog.
+- Owner: check the server (2026-12-27). From the nightly run, `suffa.siralabs.org` could not
+  be reached on ports 443 and 80; it last answered healthy on 2026-12-21. `main` has not
+  changed since, so no deploy caused it; the run cannot tell a server that is down from one
+  that refuses the run's network. Blocks: nothing in the repository. Until then: the runs
+  go on and report the check each night; they start no deploy by hand.
 
 ## Backlog (unscheduled)
 
